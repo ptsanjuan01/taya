@@ -2,7 +2,7 @@
 
 ### An interactive Philippine lottery simulation
 
-[_TAYA._]([url](https://ptsanjuan01.github.io/taya/index.html)) is an independent, browser-based lottery simulator inspired by the lottery games of the **[Philippine Charity Sweepstakes Office (PCSO)]([url](https://www.pcso.gov.ph/))**. It recreates the familiar experience of selecting numbers, purchasing tickets, participating in simulated draws, and checking results—all using virtual money.
+[_TAYA._](https://ptsanjuan01.github.io/taya/index.html) is an independent, browser-based lottery simulator inspired by the lottery games of the **[Philippine Charity Sweepstakes Office (PCSO)](https://www.pcso.gov.ph/)**. It recreates the familiar experience of selecting numbers, purchasing tickets, participating in simulated draws, and checking results—all using virtual money.
 
 More importantly, it explores the mathematics and financial realities behind the lottery, allowing users to see how probabilities work, how unlikely jackpot wins can be, and how seemingly small ticket purchases can accumulate over time.
 
