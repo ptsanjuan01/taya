@@ -15,7 +15,7 @@
   LR.uid = uid;
 
   const initJackpots = () => Object.fromEntries(LR.GAMES.filter((x) => x.minJackpot).map((x) => [x.id, x.minJackpot]));
-  LR.defaultPrefs = () => ({ sound: false, motion: 'auto', lang: 'en', remind: 30, saveRate: 3 });
+  LR.defaultPrefs = () => ({ sound: true, motion: 'auto', lang: 'en', remind: 30, saveRate: 3 });
 
   /* EDIT: default starting wallet for a new visitor (virtual pesos) */
   LR.DEFAULT_BUDGET = 200;
