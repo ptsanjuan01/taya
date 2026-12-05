@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><title>TAYA ticket renderer check</title>
+<link rel="stylesheet" href="../css/fonts.css">
+<style>body{background:#5a6378;margin:0;padding:20px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}canvas{width:300px;height:auto}</style></head>
+<body>
+<script src="../js/data.js"></script><script src="../js/math.js"></script><script src="../js/sim.js"></script><script src="../js/store.js"></script><script src="../js/ticket.js"></script>
+<script>
+// Renders sample tickets for every game and status so the PNG generator can be checked visually.
+window.samples = [];
+(async () => {
+  await LR.fontsReady();
+  const base = new Date(2026, 11, 5, 20, 43).getTime();
+  const mk = (game, nums, extra = {}) => {
+    const gm = LR.GAME[game];
+    const t = Object.assign({ id: LR.uid(), game, nums, mult: 1, qp: false, status: 'pending', date: base, drawAt: LR.nextDraw(gm, base), drawNo: 12 }, extra);
+    t.cost = extra.cost || (gm.kind === 'pick' ? gm.price * LR.choose(nums.length, 6) : gm.price * t.mult);
+    if (t.status !== 'pending') {
+      const r = LR.resolve(gm, gm.minJackpot || 0, [t], LR.seededRng(5));
+      const o = r.outcomes[t.id];
+      const result = extra.result || r.result;
+      Object.assign(t, { result, matches: extra.matches ?? o.m, lines: extra.lines || o.lines, gross: extra.gross ?? o.gross, tax: extra.tax ?? o.tax, prize: extra.prize ?? o.net });
+    }
+    return t;
+  };
+  const list = [
+    mk('ultra', [4, 12, 19, 33, 41, 55], { qp: true }),
+    mk('grand', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], { status: 'lost', result: [3, 14, 22, 40, 51, 55], matches: 3, lines: [{ label: '3 of 6', n: 84, each: 60 }], gross: 5040, tax: 0, prize: 5040 }),
+    mk('super', [7, 14, 21, 28, 35, 42], { status: 'claimed', claimedAt: base + 9e7, result: [7, 14, 21, 28, 3, 9], matches: 4, lines: [{ label: '4 of 6', n: 1, each: 2079.72 }], gross: 2079.72, tax: 0, prize: 2079.72 }),
+    mk('mega', [5, 9, 13, 27, 38, 44], { status: 'lost', result: [1, 2, 3, 4, 5, 6], matches: 1, lines: [], gross: 0, tax: 0, prize: 0 }),
+    mk('lotto', [2, 8, 15, 22, 36, 41, 42, 17], { status: 'winning', result: [2, 8, 15, 22, 36, 3], matches: 5, lines: [{ label: '5 of 6', n: 2, each: 57894.73 }, { label: '4 of 6', n: 10, each: 892.85 }], gross: 124718.96, tax: 23157.89, prize: 101561.07 }),
+    mk('6d', [0, 4, 0, 6, 1, 4], { mult: 2, status: 'winning', result: [0, 4, 0, 6, 1, 9], matches: 5, lines: [{ label: 'First or last 5 digits', n: 1, each: 80000 }], gross: 80000, tax: 16000, prize: 64000 }),
+    mk('4d', [1, 6, 9, 0], { mult: 5 }),
+    mk('3d', [9, 9, 5], { qp: true, status: 'lost', result: [0, 9, 5], matches: 0, lines: [], gross: 0, tax: 0, prize: 0 }),
+    mk('2d', [25, 15], { mult: 10, status: 'winning', result: [25, 15], matches: 2, lines: [{ label: 'Exact order', n: 1, each: 40000 }], gross: 40000, tax: 8000, prize: 32000 }),
+  ];
+  for (const t of list) { const c = LR.renderTicket(t); document.body.append(c); samples.push({ name: t.game + '-' + t.status, url: c.toDataURL('image/png'), w: c.width, h: c.height }); }
+  document.title = 'done';
+})();
+</script></body></html>

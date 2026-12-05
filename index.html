@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TAYA. — Play virtual lotto</title>
+<meta name="description" content="TAYA. is a Philippine lotto simulator that runs on virtual pesos. Buy tickets, watch the draw, and see what lotto really costs. No real money.">
+<meta name="theme-color" content="#0E1C55">
+<meta property="og:title" content="TAYA. — Play virtual lotto">
+<meta property="og:description" content="A Philippine lotto simulator with real prices, real odds, and no real money.">
+<meta property="og:image" content="assets/taya-logo-original.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-mono-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="#home" id="brand" aria-label="TAYA. home"></a>
+  <nav class="tabs" id="tabs" aria-label="Main">
+    <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg><span data-i18n="home">Play</span></a>
+    <a href="#tickets" data-tab="tickets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16l-2.3-1.5L14.3 20 12 18.5 9.7 20l-2.4-1.5L5 20z"/><path d="M8.5 9h7M8.5 13h5"/></svg><span data-i18n="tickets">My tickets</span><b class="tabcount" id="tabCount" hidden></b></a>
+    <a href="#money" data-tab="money"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 16.5v-9h2.6a2.5 2.5 0 0 1 0 5H10M8 10h8M8 12h8"/></svg><span data-i18n="money">My money</span></a>
+    <a href="#reality" data-tab="reality"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/></svg><span data-i18n="reality">Reality check</span></a>
+    <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-i18n="settings">Settings</span></a>
+  </nav>
+  <!-- Virtual wallet stub and "+ Add" -->
+  <div class="wallet">
+    <span class="wallet-label">Virtual wallet</span>
+    <span class="simdate" id="simdate"></span>
+    <strong id="wallet" aria-live="polite">₱0.00</strong>
+    <button type="button" class="wallet-add" data-topup aria-label="Add virtual pesos">+ Add</button>
+  </div>
+</header>
+<div class="banner" id="sessionAlert" role="status" hidden></div>
+<div class="banner note" id="loadNote" role="status" hidden></div>
+
+<main id="main" tabindex="-1">
+
+<!-- ================= PLAY ================= -->
+<section class="view" id="view-home" data-view="home" aria-labelledby="playTitle">
+  <h1 class="sr-only" id="playTitle">Play</h1>
+  <div class="rail-wrap">
+    <div class="rail" id="rail" role="radiogroup" aria-label="Choose a game"></div>
+  </div>
+
+  <div class="floor">
+    <!-- Outlet / playslip -->
+    <section class="slip" id="slip" aria-labelledby="slipTitle">
+      <div class="slip-head" id="slipHead"></div>
+      <div class="slip-body">
+        <div class="slip-option" id="playType"></div>
+        <div id="board" class="board"></div>
+        <div class="tray-row">
+          <div class="tray" id="tray" aria-live="polite"></div>
+          <div class="tray-actions">
+            <button type="button" class="btn ghost" id="lucky">Lucky Pick</button>
+            <button type="button" class="btn ghost" id="clear">Clear</button>
+          </div>
+        </div>
+        <div class="checkout">
+          <div class="summary" id="summary"></div>
+          <button type="button" class="btn buy" id="buy">Buy ticket</button>
+          <p class="blocker" id="blocker" role="status"></p>
+        </div>
+        <p class="evnote" id="evNote"></p>
+        <details class="prizes" id="prizes"><summary>Prizes and odds for this game</summary><div id="prizeTable"></div></details>
+      </div>
+    </section>
+
+    <!-- Draw stage -->
+    <section class="stage-col" aria-labelledby="stageTitle">
+      <div class="stage" id="stage">
+        <div class="stage-top">
+          <div class="stage-title" id="stageTitle"></div>
+          <div class="stage-tools">
+            <button type="button" class="iconbtn" id="soundBtn" aria-pressed="false" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span class="sr-only">Sound</span></button>
+          </div>
+        </div>
+        <div class="machine" id="machine" aria-hidden="true"></div>
+        <div class="result-tray" id="resultTray" role="group" aria-label="Drawn numbers"></div>
+        <div class="stage-foot">
+          <p class="stage-info" id="stageInfo"></p>
+          <div class="stage-buttons">
+            <button type="button" class="btn draw" id="runDraw">Start the draw</button>
+            <button type="button" class="btn ghost light" id="skipBtn" hidden>Skip animation</button>
+          </div>
+        </div>
+        <div class="waiting" id="waiting"></div>
+      </div>
+      <div class="outcome" id="outcome" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <section class="recent" aria-labelledby="recentTitle">
+    <h2 id="recentTitle">Latest simulated results</h2>
+    <div class="recent-list" id="recent"></div>
+  </section>
+</section>
+
+<!-- ================= TICKETS ================= -->
+<section class="view" id="view-tickets" data-view="tickets" aria-labelledby="ticketsTitle" hidden>
+  <div class="view-head">
+    <h1 id="ticketsTitle">My tickets</h1>
+    <div class="seg" role="tablist" aria-label="Tickets or draw history">
+      <button type="button" role="tab" id="segTickets" aria-selected="true" aria-controls="ticketsPane">Tickets</button>
+      <button type="button" role="tab" id="segHistory" aria-selected="false" aria-controls="historyPane">Draw history</button>
+    </div>
+  </div>
+  <div id="ticketsPane" role="tabpanel" aria-labelledby="segTickets">
+    <div class="collectbar" id="collectBar" hidden></div>
+    <div class="toolbar">
+      <label class="search"><span class="sr-only">Search tickets</span><input id="tSearch" type="search" placeholder="Search by number or reference" autocomplete="off"></label>
+      <div class="chips" id="tStatus" role="group" aria-label="Filter by status"></div>
+      <label class="selectlabel">Game <select id="tGame"></select></label>
+      <label class="selectlabel">Sort <select id="tSort">
+        <option value="new">Newest first</option><option value="old">Oldest first</option><option value="prize">Biggest prize</option><option value="cost">Highest cost</option>
+      </select></label>
+    </div>
+    <p class="muted small" id="tCount"></p>
+    <div class="ticketwall" id="ticketWall"></div>
+  </div>
+  <div id="historyPane" role="tabpanel" aria-labelledby="segHistory" hidden>
+    <div class="toolbar"><label class="selectlabel">Game <select id="hGame"></select></label></div>
+    <div id="historyList"></div>
+  </div>
+</section>
+
+<!-- ================= MONEY ================= -->
+<section class="view" id="view-money" data-view="money" aria-labelledby="moneyTitle" hidden>
+  <div class="view-head"><h1 id="moneyTitle">My money</h1></div>
+  <div id="moneyHero" class="money-hero"></div>
+  <div class="money-grid">
+    <section class="panel" aria-labelledby="budgetTitle">
+      <h2 id="budgetTitle">Where your money went</h2>
+      <div id="budgetBar"></div>
+    </section>
+    <section class="panel" aria-labelledby="per100Title">
+      <h2 id="per100Title">Out of every ₱100 you spent</h2>
+      <div id="per100"></div>
+    </section>
+  </div>
+  <section class="panel" aria-labelledby="flowTitle">
+    <h2 id="flowTitle">Spending and winnings, ticket by ticket</h2>
+    <p class="muted" id="flowDesc"></p>
+    <div id="flowChart" class="chartbox"></div>
+  </section>
+  <div class="money-grid">
+    <section class="panel" aria-labelledby="byGameTitle">
+      <h2 id="byGameTitle">By game</h2>
+      <div id="byGame"></div>
+    </section>
+    <section class="panel" aria-labelledby="saveTitle">
+      <h2 id="saveTitle">If you had saved it instead</h2>
+      <div id="saveBox"></div>
+    </section>
+  </div>
+  <p class="actions-row"><button type="button" class="btn ghost" id="csvMoney">Download ticket history (CSV)</button></p>
+</section>
+
+<!-- ================= REALITY CHECK ================= -->
+<section class="view" id="view-reality" data-view="reality" aria-labelledby="realityTitle" hidden>
+  <div class="view-head">
+    <h1 id="realityTitle">Reality check</h1>
+    <div class="chips gamechips" id="rGames" role="radiogroup" aria-label="Game to explore"></div>
+  </div>
+  <section class="reality-hero" id="rHero" aria-live="polite"></section>
+  <section class="panel" aria-labelledby="rWhereTitle">
+    <h2 id="rWhereTitle">Where ₱100 of tickets goes, on average</h2>
+    <div id="rWhere"></div>
+  </section>
+  <section class="panel habit" aria-labelledby="rHabitTitle">
+    <h2 id="rHabitTitle">Play the long game</h2>
+    <p class="muted">Pick a habit and see where it leads. These are calculations, not predictions.</p>
+    <div class="habit-controls">
+      <label class="slider"><span>Tickets a week <output id="hwOut">3</output></span><input type="range" id="hw" min="1" max="20" step="1" value="3"></label>
+      <label class="slider"><span>For how many years <output id="hyOut">10</output></span><input type="range" id="hy" min="1" max="50" step="1" value="10"></label>
+    </div>
+    <div id="habitStats" class="habit-stats" aria-live="polite"></div>
+    <div class="mc">
+      <div class="mc-head"><h3>1,000 people with this habit</h3><button type="button" class="btn ghost" id="mcRun">Run it again</button></div>
+      <div id="mcChart" class="chartbox"></div>
+      <p class="muted small" id="mcNote"></p>
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="rCompareTitle">
+    <h2 id="rCompareTitle">All games side by side</h2>
+    <div id="rCompare"></div>
+  </section>
+  <section class="panel" aria-labelledby="rHotTitle">
+    <h2 id="rHotTitle">Hot numbers, cold numbers</h2>
+    <p class="muted" id="rHotIntro"></p>
+    <div class="hot-tools"><button type="button" class="btn ghost" id="hot100">Draw 100 times</button><button type="button" class="btn ghost" id="hot10k">Draw 10,000 times</button><button type="button" class="btn ghost" id="hotMine">Show my draws</button></div>
+    <div id="rHot" class="chartbox"></div>
+    <p class="small" id="rHotNote"></p>
+  </section>
+  <!-- Myths -->
+  <section class="panel myths" aria-labelledby="mythTitle">
+    <h2 id="mythTitle">Things people believe</h2>
+    <details name="myth"><summary><span class="myth-q">My numbers are due. They haven't come up in weeks.</span></summary><p>Each draw is independent. The balls have no memory, so a number that hasn't appeared is exactly as likely as one that came up last night. Try “Draw 10,000 times” above.</p></details>
+    <details name="myth"><summary><span class="myth-q">Birthday numbers are unlucky because everyone plays them.</span></summary><p>Every combination has the same chance of being drawn. Popular numbers only matter after a win, because more people may share the prize.</p></details>
+    <details name="myth"><summary><span class="myth-q">Lucky Pick is worse than choosing my own.</span></summary><p>It is exactly as likely to win. A machine-picked line and a hand-picked line have identical odds.</p></details>
+    <details name="myth"><summary><span class="myth-q">A system play raises my chances, so it's better value.</span></summary><p>It raises your chances only because you are buying more lines, and you pay for each one. The amount you get back per peso stays the same.</p></details>
+    <details name="myth"><summary><span class="myth-q">I've lost so much, a win must be coming.</span></summary><p>This is the gambler's fallacy. Your next ticket has the same odds as your first. Money already spent cannot be won back by spending more.</p></details>
+    <details name="myth"><summary><span class="myth-q">A huge jackpot makes the ticket worth it.</span></summary><p>Jackpots grow because nobody has won. Bigger jackpots also draw more players, which raises the chance of sharing the prize. Even at record jackpots, the average return stays below the ticket price.</p></details>
+    <details name="myth"><summary><span class="myth-q">Matching 4 or 5 means I was close.</span></summary><p>A near miss carries no information. Next draw, you start from the same odds as everyone else.</p></details>
+  </section>
+  <details class="panel deep" id="deep">
+    <summary><h2>How TAYA. works out these numbers</h2></summary>
+    <div id="deepBody"></div>
+  </details>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section class="view" id="view-settings" data-view="settings" aria-labelledby="settingsTitle" hidden>
+  <div class="view-head"><h1 id="settingsTitle">Settings</h1></div>
+  <div class="settings-grid">
+    <section class="panel" id="set-limits" aria-labelledby="limitsTitle">
+      <h2 id="limitsTitle">Limits and breaks</h2>
+      <p class="muted">Decide your limits before you play, not after a loss.</p>
+      <div class="meter" id="ceilingMeter"></div>
+      <form class="inline" id="ceilingForm">
+        <label>Spending limit for this session (₱)<input id="ceiling" type="number" inputmode="numeric" min="0" step="1" placeholder="No limit"></label>
+        <button type="submit" class="btn">Save limit</button>
+      </form>
+      <p class="muted small">A limit counts everything you spend on tickets, including money you top up. You can lower it any time, but once you start spending you can't raise or remove it.</p>
+      <p class="formmsg" id="ceilingMsg" role="status"></p>
+      <div class="btnrow">
+        <button type="button" class="btn ghost" id="pause15">Take a 15-minute break</button>
+        <button type="button" class="btn ghost" id="pause24">Pause buying for 24 hours</button>
+      </div>
+      <p id="pauseInfo" class="small"></p>
+      <label class="selectlabel">Remind me how long I've been playing
+        <select id="remind"><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every hour</option><option value="0">Never</option></select></label>
+    </section>
+
+    <section class="panel" aria-labelledby="sessionTitle">
+      <h2 id="sessionTitle">Session</h2>
+      <p id="sessionInfo" class="small"></p>
+      <p><button type="button" class="btn ghost" data-topup>Add virtual pesos</button></p>
+      <form class="inline" id="resetForm">
+        <label>Starting wallet for a new session (₱)<input id="budget" type="number" inputmode="numeric" min="25" max="100000" step="1" value="200"></label>
+        <button type="submit" class="btn danger">Start new session</button>
+      </form>
+      <p class="muted small">Starting over clears every ticket, draw and top-up.</p>
+      <p class="formmsg" id="resetMsg" role="status"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="prefsTitle">
+      <h2 id="prefsTitle">Sound, motion, and language</h2>
+      <label class="check"><input type="checkbox" id="prefSound"> Play draw sounds</label>
+      <label class="selectlabel">Draw animation
+        <select id="prefMotion"><option value="auto">Follow my device setting</option><option value="full">Always animate</option><option value="reduced">Show results instantly</option></select></label>
+      <label class="selectlabel">Menu language
+        <select id="prefLang"><option value="en">English</option><option value="fil">Filipino</option></select></label>
+      <label class="selectlabel">Savings rate used for comparisons (% a year)
+        <input id="prefRate" type="number" min="0" max="15" step="0.5"></label>
+    </section>
+
+    <section class="panel" aria-labelledby="dataTitle">
+      <h2 id="dataTitle">Your data</h2>
+      <p class="small">Everything stays in this browser. Nothing is sent anywhere.</p>
+      <div class="btnrow">
+        <button type="button" class="btn ghost" id="backup">Save a backup file</button>
+        <label class="btn ghost filebtn">Restore from backup<input id="restore" type="file" accept="application/json,.json"></label>
+        <button type="button" class="btn ghost" id="csv">Download ticket history (CSV)</button>
+      </div>
+      <p class="formmsg" id="restoreMsg" role="status"></p>
+    </section>
+
+    <!-- Help lines and warning signs -->
+    <section class="panel help" id="help" aria-labelledby="helpTitle">
+      <h2 id="helpTitle">If gambling stops feeling like a game</h2>
+      <p>Previous losses do not make a win more likely. Don't chase losses or borrow to play. If this simulator makes you want to gamble with real money, close it.</p>
+      <div class="help-cols">
+        <div><h3>Warning signs</h3><ul><li>Spending more than you planned</li><li>Chasing losses with bigger bets</li><li>Hiding how much you play</li><li>Borrowing money to play</li><li>Feeling restless or low when you stop</li></ul></div>
+        <div><h3>Talk to someone</h3>
+          <p><b>NCMH Crisis Hotline</b>, 24/7: 1553 (Luzon-wide landline, toll-free), 0917-899-8727, 0966-351-4518, 0919-057-1553</p>
+          <p><b>Hopeline PH</b>, 24/7: (02) 8804-4673, 0917-558-4673, 2919 (toll-free for Globe/TM)</p>
+          <p class="muted small">Numbers can change. Check doh.gov.ph for the latest.</p></div>
+        <div><h3>Hindi kailangang bumawi</h3><p>Hindi kailangang bumawi sa pagkatalo. Magpahinga at humingi ng suporta sa taong pinagkakatiwalaan mo o sa isang mental health professional.</p></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle">About TAYA.</h2>
+      <p>TAYA. is an independent educational simulator that runs on virtual Philippine pesos. It is not affiliated with the Philippine Charity Sweepstakes Office (PCSO), sells no real tickets, and pays no real prizes. Prices and prize rules follow PCSO's published rules from 1 February 2026; draws are random simulations, never official results.</p>
+      <p>Layunin nitong ipakita ang tunay na gastos at posibilidad sa lotto. Walang totoong pera o premyo.</p>
+      <p class="muted small">Prices and rules can change. Check pcso.gov.ph for current official information.</p>
+    </section>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <span>TAYA. is an independent simulation with virtual pesos. No real money, tickets, or prizes. For adults 18+.</span>
+  <a href="#help">Need to talk to someone?</a>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<dialog id="printDialog" class="sheet" aria-labelledby="printTitle">
+  <div class="sheet-head"><h2 id="printTitle">Your ticket</h2><button type="button" class="iconbtn close" data-close aria-label="Close">×</button></div>
+  <div class="printer"><div class="printer-slot"></div><div class="printer-paper" id="printPaper"></div></div>
+  <p class="print-sum" id="printSum"></p>
+  <div class="btnrow center">
+    <button type="button" class="btn" id="printDownload">Download PNG</button>
+    <button type="button" class="btn ghost" id="printAnother">Buy another ticket</button>
+    <button type="button" class="btn ghost" id="printGoDraw">Go to the draw</button>
+  </div>
+  <p class="muted small center">Your ticket waits for its draw. You can run it whenever you're ready.</p>
+</dialog>
+
+<!-- Top-up. Amounts come from LR.TOPUP_AMOUNTS in js/store.js. -->
+<dialog id="topupDialog" class="sheet" aria-labelledby="topupTitle">
+  <div class="sheet-head"><h2 id="topupTitle">Add virtual pesos</h2><button type="button" class="iconbtn close" data-close aria-label="Close">×</button></div>
+  <p>This money is imaginary, so topping up costs nothing.</p>
+  <div class="chips topup-chips" id="topupChips" role="radiogroup" aria-label="Amount to add"></div>
+  <p class="topup-note" id="topupNote"></p>
+  <div class="btnrow"><button type="button" class="btn buy" id="topupGo">Add</button><button type="button" class="btn ghost" data-close>Cancel</button></div>
+  <p class="muted small">In real life, adding money to win back what you've lost is called chasing losses. It's one of the clearest warning signs of a gambling problem.</p>
+</dialog>
+
+<dialog id="ticketDialog" class="sheet wide" aria-labelledby="detailTitle">
+  <div class="sheet-head"><h2 id="detailTitle">Ticket</h2><button type="button" class="iconbtn close" data-close aria-label="Close">×</button></div>
+  <div class="detail" id="detailBody"></div>
+</dialog>
+
+<!-- First-visit notice. Shown until the visitor presses the button (saved as `welcomed`). -->
+<dialog id="welcome" class="sheet" aria-labelledby="welcomeTitle">
+  <div class="welcome-logo" id="welcomeLogo"></div>
+  <h2 id="welcomeTitle">Before you play</h2>
+  <p>TAYA. is an independent, educational lottery simulation inspired by the lotto games of the Philippines. It recreates the familiar experience of playing at a lotto outlet so you can explore the mathematics, probabilities and financial realities behind it.</p>
+  <p>Please keep the following in mind:</p>
+  <ul class="notice-list">
+    <li><b>Simulation only.</b> Every ticket, transaction, draw, and prize uses virtual pesos. No real money is involved.</li>
+    <li><b>No actual winnings.</b> Virtual prizes have no monetary value and cannot be claimed, transferred, or withdrawn.</li>
+    <li><b>Real odds.</b> Your chances of matching the numbers are exactly the same as in the real games. Prize amounts follow the published rules, with a few clearly marked estimates.</li>
+    <li><b>Play responsibly.</b> TAYA. is meant for learning and entertainment, not as encouragement to gamble. It is intended for adults 18 and over.</li>
+  </ul>
+  <p class="welcome-remember">A virtual win is not real income, and a virtual loss is a chance to understand the cost of chance.</p>
+  <p class="muted small">By continuing, you acknowledge that TAYA. is an independent simulation and agree to use it responsibly.</p>
+  <form class="welcome-form" id="welcomeForm">
+    <button type="submit" class="btn buy">I understand.</button>
+  </form>
+</dialog>
+
+<script src="js/data.js"></script>
+<script src="js/math.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/store.js"></script>
+<script src="js/marks.js"></script>
+<script src="js/ticket.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/ui-core.js"></script>
+<script src="js/view-play.js"></script>
+<script src="js/view-tickets.js"></script>
+<script src="js/view-money.js"></script>
+<script src="js/view-reality.js"></script>
+<script src="js/view-settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
