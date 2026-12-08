@@ -1,8 +1,6 @@
-/* Thermal receipt renderer */
 (function (g) {
   'use strict';
   const LR = (g.LR = g.LR || {});
-  /* W = paper width in dots, M = side margin, TOP = height of the pre-printed colour header */
   const W = 576, M = 36, TOP = 150;
   const MONO = '"TAYA Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace';
   const SANS = '"Archivo Variable", Archivo, system-ui, sans-serif';
@@ -51,7 +49,7 @@
       items.forEach((s, i) => c.fillText(s, M + 62 + cell / 2 + i * cell, y));
     };
 
-    // Header lines under the logo
+    // Header lines under the logo. The terminal number is made up from the ticket id.
     const term = 'T-' + String(hash(t.id) % 9000 + 1000);
     center('VIRTUAL OUTLET   TERMINAL ' + term, 17, 500, 4);
     center('SIMULATION · VIRTUAL PESOS ONLY', 17, 400, 25);
@@ -98,7 +96,7 @@
     rule(24);
     row('ISSUED', LR.receiptDay(t.date) + '  ' + LR.receiptTime(t.date), 18, 400, 32);
 
-    // decorative barcode
+    // decorative barcode (not a real symbology)
     y += 22;
     let h = hash(t.id + 'bars'), x = M + 30;
     const end = W - M - 30;
@@ -134,6 +132,7 @@
     // EDIT: footer lines printed on every ticket
     rule(24);
     center('JACKPOT ODDS: 1 IN ' + LR.jackpotOdds(game).toLocaleString('en-US'), 17, 600, 30);
+    center('KEEP THIS TICKET. NO TICKET, NO PRIZE.', 17, 700, 27);
     center('VIRTUAL TICKET · NO CASH VALUE', 17, 700, 27);
     center('NOT A REAL LOTTERY TICKET', 16, 600, 25);
     center('Hindi ito tunay na tiket. Walang premyong pera.', 16, 400, 25);
@@ -152,7 +151,7 @@
     c.closePath();
   }
 
-  /* The "pre-printed" paper */
+  /* The "pre-printed" paper: faint security wording, a sun watermark and the colour TAYA header. */
   function drawPreprint(c, h, game) {
     // security background: faint repeated wording
     c.save();
@@ -189,11 +188,11 @@
     c.restore();
   }
 
-  /* Wording and ink colour of the outlet stamp for each ticket status. */
+  /* EDIT: wording and ink colour of the outlet stamp for each ticket status. */
   function drawStamp(c, t, cx, cy) {
     const map = {
       lost: { text: 'NO PRIZE', sub: 'DRAW ' + LR.receiptDay(t.drawAt), color: 'rgba(170, 30, 45, 0.78)' },
-      winning: { text: 'WINNING TICKET', sub: 'COLLECT IN TAYA.', color: 'rgba(25, 80, 170, 0.8)' },
+      winning: { text: 'WINNING TICKET', sub: 'PRESENT THIS TICKET TO CLAIM', color: 'rgba(25, 80, 170, 0.8)' },
       claimed: { text: 'PRIZE COLLECTED', sub: t.claimedAt ? LR.receiptDay(t.claimedAt) : 'VIRTUAL PRIZE PAID', color: 'rgba(20, 110, 70, 0.8)' },
     }[t.status];
     if (!map) return;
@@ -217,7 +216,7 @@
     c.restore();
   }
 
-  /** Render a ticket. Returns a canvas (scale 2 → 1152 px wide content) */
+  /** Render a ticket. Returns a canvas (scale 2 → 1152 px wide content). */
   LR.renderTicket = function (t, opts = {}) {
     const game = LR.GAME[t.game], scale = opts.scale || 2, pad = opts.pad == null ? 28 : opts.pad;
     const doc = g.document;
@@ -273,10 +272,74 @@
 
   LR.ticketFileName = (t) => 'TAYA-ticket-' + LR.ticketRef(t) + '.png';
 
-  LR.downloadTicket = async function (t) {
+  /* ---------- claim data hidden inside the PNG ----------
+     Every ticket image carries a small text chunk (PNG "tEXt", keyword TAYA-ticket)
+     holding the ticket id, its reference and a check value. Uploading the image
+     is how a winner "presents" the ticket to claim a prize (see js/claim.js).
+     It's a simulation lock, not real security: it stops a typo or a random
+     picture from claiming a prize, not someone editing the code. */
+  LR.CLAIM_KEY = 'TAYA-ticket';
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = (bytes) => { let c = 0xffffffff; for (let i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const SIG = [137, 80, 78, 71, 13, 10, 26, 10];
+  LR.claimCheck = (id, ref) => hash(id + '|' + ref + '|taya-claim').toString(36);
+
+  /** Return a copy of PNG bytes with a tEXt chunk inserted right after IHDR. */
+  LR.pngAddText = function (png, keyword, text) {
+    const enc = (s) => Uint8Array.from(s, (ch) => ch.charCodeAt(0) & 255);
+    const data = new Uint8Array([...enc(keyword), 0, ...enc(text)]);
+    const chunk = new Uint8Array(12 + data.length), dv = new DataView(chunk.buffer);
+    dv.setUint32(0, data.length);
+    chunk.set(enc('tEXt'), 4); chunk.set(data, 8);
+    dv.setUint32(8 + data.length, crc32(chunk.subarray(4, 8 + data.length)));
+    const ihdrEnd = 8 + 12 + new DataView(png.buffer, png.byteOffset).getUint32(8); // signature + IHDR chunk
+    const out = new Uint8Array(png.length + chunk.length);
+    out.set(png.subarray(0, ihdrEnd)); out.set(chunk, ihdrEnd); out.set(png.subarray(ihdrEnd), ihdrEnd + chunk.length);
+    return out;
+  };
+
+  /** Read a tEXt value by keyword from PNG bytes. Returns null if not a PNG or not found. */
+  LR.pngReadText = function (png, keyword) {
+    if (png.length < 16 || SIG.some((b, i) => png[i] !== b)) return null;
+    const dv = new DataView(png.buffer, png.byteOffset, png.byteLength);
+    let p = 8;
+    while (p + 12 <= png.length) {
+      const len = dv.getUint32(p), type = String.fromCharCode(png[p + 4], png[p + 5], png[p + 6], png[p + 7]);
+      if (p + 12 + len > png.length) return null;
+      if (type === 'tEXt') {
+        const d = png.subarray(p + 8, p + 8 + len), z = d.indexOf(0);
+        if (z > 0 && String.fromCharCode(...d.subarray(0, z)) === keyword) return String.fromCharCode(...d.subarray(z + 1));
+      }
+      if (type === 'IEND') return null;
+      p += 12 + len;
+    }
+    return null;
+  };
+
+  /** Ticket image as a PNG blob that carries the claim data. */
+  LR.ticketBlob = async function (t, opts = {}) {
     await LR.fontsReady();
-    const canvas = LR.renderTicket(t);
-    const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+    const canvas = LR.renderTicket(t, opts);
+    const raw = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+    const ref = LR.ticketRef(t);
+    const payload = JSON.stringify({ id: t.id, ref, check: LR.claimCheck(t.id, ref) });
+    const bytes = LR.pngAddText(new Uint8Array(await raw.arrayBuffer()), LR.CLAIM_KEY, payload);
+    return new Blob([bytes], { type: 'image/png' });
+  };
+
+  /** Read claim data from an uploaded image. Returns { id, ref } or null. */
+  LR.readTicketClaim = function (bytes) {
+    try {
+      const txt = LR.pngReadText(bytes, LR.CLAIM_KEY);
+      if (!txt) return null;
+      const o = JSON.parse(txt);
+      if (!o || typeof o.id !== 'string' || typeof o.ref !== 'string' || o.check !== LR.claimCheck(o.id, o.ref)) return null;
+      return { id: o.id, ref: o.ref };
+    } catch (e) { return null; }
+  };
+
+  LR.downloadTicket = async function (t) {
+    const blob = await LR.ticketBlob(t);
     const a = document.createElement('a'), u = URL.createObjectURL(blob);
     a.href = u; a.download = LR.ticketFileName(t);
     document.body.append(a); a.click(); a.remove();
