@@ -2,8 +2,8 @@
 (function (g) {
   'use strict';
   const LR = (g.LR = g.LR || {});
-  /* Chart colours */
-  const C = { spent: '#C8402E', won: '#2364C8', grid: '#DDE2EC', axis: '#5A6584', bar: '#8FA1C4', good: '#1B7F4E', ink: '#151B3B' };
+  /* EDIT: chart colours (checked for colour-blind contrast). */
+  const C = { spent: '#C8402E', won: '#2364C8', topup: '#A87400', grid: '#DDE2EC', axis: '#5A6584', bar: '#8FA1C4', good: '#1B7F4E', ink: '#151B3B' };
   LR.CHART_COLORS = C;
 
   function niceStep(range, target = 5) {
@@ -36,55 +36,59 @@
     };
   }
 
-  /** Cumulative spent vs. cumulative won. points: [{spent, won, label}] starting at 0,0 */
   const widthOf = (box) => Math.max(340, Math.min(760, Math.round(box.clientWidth || 760)));
 
+  /** Running totals over time, one line per series.
+      points: [{ spent, won, topup, label }] starting at all zeros.
+      EDIT: the three lines (name, colour, dashed or solid) are listed in SERIES. */
   LR.flowChart = function (box, points, money) {
-    const Wd = widthOf(box), Ht = 300, L = 64, R = 92, T = 18, B = 40;
-    const max = Math.max(1, ...points.map((p) => Math.max(p.spent, p.won)));
+    const SERIES = [
+      { key: 'spent', name: 'Spent', legend: 'Total spent on tickets', color: C.spent, dash: '' },
+      { key: 'won', name: 'Won', legend: 'Total prizes won (after tax)', color: C.won, dash: '' },
+      { key: 'topup', name: 'Topped up', legend: 'Total virtual pesos topped up', color: C.topup, dash: '7 5' },
+    ].filter((s) => s.key !== 'topup' || points.some((p) => p.topup > 0)); // hide the top-up line until there is one
+    const Wd = widthOf(box), Ht = 300, L = 64, R = 104, T = 18, B = 40;
+    const max = Math.max(1, ...points.map((p) => Math.max(...SERIES.map((s) => p[s.key]))));
     const yt = ticks(0, max * 1.05, 5), yMax = yt[yt.length - 1] || max;
     const n = points.length - 1;
     const x = (i) => L + (n ? (i * (Wd - L - R)) / n : 0), y = (v) => T + (1 - v / yMax) * (Ht - T - B);
-    const line = (k) => points.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[k]).toFixed(1)).join(' ');
     const step = (k) => points.map((p, i) => (i ? 'H' + x(i).toFixed(1) + ' V' : 'M' + x(0) + ' ') + y(p[k]).toFixed(1)).join(' ');
     const last = points[n];
-    const gap = Math.abs(y(last.spent) - y(last.won)) < 16;
-    const ly1 = y(last.spent) + (gap ? (last.spent >= last.won ? -8 : 8) : 0), ly2 = y(last.won) + (gap ? (last.won > last.spent ? -8 : 8) : 0);
-    box.innerHTML = `<svg viewBox="0 0 ${Wd} ${Ht}" class="chart" role="img" aria-label="Cumulative money spent and won. Spent ${money(last.spent)}, won ${money(last.won)}.">
-      ${yt.map((v) => `<line x1="${L}" x2="${Wd - R}" y1="${y(v)}" y2="${y(v)}" stroke="${C.grid}" ${v === 0 ? `stroke="${C.axis}" stroke-width="1.5"` : ''}/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" class="axis">${shortPeso(v)}</text>`).join('')}
+    // End labels: sort by height and push apart so they never overlap.
+    const labels = SERIES.map((s) => ({ s, y: y(last[s.key]) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + 16);
+    box.innerHTML = `<svg viewBox="0 0 ${Wd} ${Ht}" class="chart" role="img" aria-label="Running totals. ${SERIES.map((s) => `${s.name} ${money(last[s.key])}`).join(', ')}.">
+      ${yt.map((v) => `<line x1="${L}" x2="${Wd - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? C.axis : C.grid}" ${v === 0 ? 'stroke-width="1.5"' : ''}/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" class="axis">${shortPeso(v)}</text>`).join('')}
       <path d="${step('spent')} V${y(0)} H${x(0)} Z" fill="${C.spent}" fill-opacity=".07"/>
-      <path d="${step('spent')}" fill="none" stroke="${C.spent}" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="${step('won')}" fill="none" stroke="${C.won}" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="${x(n)}" cy="${y(last.spent)}" r="4.5" fill="${C.spent}" stroke="#fff" stroke-width="2"/>
-      <circle cx="${x(n)}" cy="${y(last.won)}" r="4.5" fill="${C.won}" stroke="#fff" stroke-width="2"/>
-      <text x="${x(n) + 10}" y="${ly1 + 4}" class="lbl" fill="${C.ink}">Spent</text>
-      <text x="${x(n) + 10}" y="${ly2 + 4}" class="lbl" fill="${C.ink}">Won</text>
+      ${SERIES.map((s) => `<path d="${step(s.key)}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''}/>`).join('')}
+      ${SERIES.map((s) => `<circle cx="${x(n)}" cy="${y(last[s.key])}" r="4.5" fill="${s.color}" stroke="#fff" stroke-width="2"/>`).join('')}
+      ${labels.map((l) => `<text x="${x(n) + 10}" y="${l.y + 4}" class="lbl" fill="${C.ink}">${l.s.name}</text>`).join('')}
       <text x="${L}" y="${Ht - 12}" class="axis">Start</text>
       <text x="${Wd - R}" y="${Ht - 12}" text-anchor="end" class="axis">Now · ${n} step${n === 1 ? '' : 's'}</text>
       <line class="cross" x1="0" x2="0" y1="${T}" y2="${Ht - B}" stroke="${C.axis}" stroke-dasharray="3 3" visibility="hidden"/>
       <rect class="hit" x="${L}" y="${T}" width="${Wd - L - R}" height="${Ht - T - B}" fill="transparent"/>
     </svg>
-    <div class="legend"><span><i style="background:${C.spent}"></i>Total spent on tickets</span><span><i style="background:${C.won}"></i>Total prizes won (after tax)</span></div>`;
+    <div class="legend">${SERIES.map((s) => `<span><i style="background:${s.color}"></i>${s.legend}${s.dash ? ' (dashed)' : ''}</span>`).join('')}</div>`;
     const svg = box.querySelector('svg'), cross = svg.querySelector('.cross'), tip = mountTooltip(box);
     const move = (ev) => {
       const r = svg.getBoundingClientRect(), sx = ((ev.clientX - r.left) / r.width) * Wd;
       const i = Math.max(0, Math.min(n, Math.round(((sx - L) / (Wd - L - R)) * n)));
       const p = points[i];
       cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
-      const net = p.won - p.spent;
-      tip.show(`<b>${i === 0 ? 'Start' : p.label}</b><br>Spent ${money(p.spent)}<br>Won ${money(p.won)}<br><b class="${net < 0 ? 'neg' : 'pos'}">${net < 0 ? 'Down' : net > 0 ? 'Up' : 'Even at'} ${money(Math.abs(net))}</b>`, (x(i) / Wd) * r.width, (Math.min(y(p.spent), y(p.won)) / Ht) * r.height);
+      const net = p.won - p.spent; // top-ups are not winnings, so they don't count toward up/down
+      tip.show(`<b>${i === 0 ? 'Start' : p.label}</b><br>${SERIES.map((s) => `${s.name} ${money(p[s.key])}`).join('<br>')}<br><b class="${net < 0 ? 'neg' : 'pos'}">${net < 0 ? 'Down' : net > 0 ? 'Up' : 'Even at'} ${money(Math.abs(net))}</b>`, (x(i) / Wd) * r.width, (Math.min(...SERIES.map((s) => y(p[s.key]))) / Ht) * r.height);
     };
     svg.addEventListener('pointermove', move);
     svg.addEventListener('pointerdown', move);
     svg.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); tip.hide(); });
   };
 
-  /** Histogram of net results for simulated players */
+  /** Histogram of net results for simulated players. */
   LR.histogram = function (box, values, opts) {
     const Wd = widthOf(box), Ht = 250, L = 56, R = 20, T = 30, B = 46;
     const sorted = values.slice().sort((a, b) => a - b);
     let lo = Math.min(sorted[0], opts.expected);
-    // Keep rare huge wins from squashing everyone else into one bar
+    // Keep rare huge wins from squashing everyone else into one bar.
     let hi = Math.max(0, sorted[Math.floor(sorted.length * 0.97)]);
     hi = Math.max(hi, Math.abs(lo) * 0.25);
     const over = values.filter((v) => v > hi), best = sorted[sorted.length - 1];
@@ -122,7 +126,7 @@
     svg.addEventListener('pointerleave', () => tip.hide());
   };
 
-  /** Bars of how often each number was drawn, with the expected count */
+  /** Bars of how often each number was drawn, with the expected count. */
   LR.freqChart = function (box, counts, expected, pad) {
     const n = counts.length, Wd = widthOf(box), Ht = 220, L = 40, R = 10, T = 16, B = 30;
     const max = Math.max(1, expected * 1.15, ...counts);
