@@ -1,4 +1,3 @@
-/* Play view: game rail, playslip (outlet), ticket printer, draw stage */
 (function () {
   'use strict';
   const { $, esc, money, moneyW, compact, int, fmtShort, fmtFull, oneIn } = App;
@@ -106,7 +105,7 @@
     return '';
   }
 
-  /* Checkout box: cost, wallet after purchase, Buy button, and the honest average-return note */
+  /* Checkout box: cost, wallet after purchase, Buy button, and the honest average-return note. */
   function renderCheckout() {
     const g = game(), c = cost(), plays = g.kind === 'pick' ? choose(sysK, 6) : 1;
     const after = App.s.balance - c;
@@ -115,7 +114,7 @@
     const why = blocker();
     $('buy').disabled = !!why;
     $('buy').textContent = 'Buy ticket · ' + money(c, 0);
-    // A low wallet gets a top-up link; every other reason is plain text
+    // A low wallet gets a top-up link; every other reason is plain text.
     if (why === 'LOW') $('blocker').innerHTML = `Your virtual wallet (${money(App.s.balance)}) is too low for this ticket. <button type="button" class="linkbtn" data-topup>Add virtual pesos</button>`;
     else $('blocker').textContent = why;
     const ev = LR.ev(g, jackpotOf(g) || 0);
@@ -164,11 +163,10 @@
     paper.innerHTML = '<p class="printing">Printing…</p>';
     $('printSum').textContent = `${GAME[t.game].name} · ${money(t.cost)} · draw ${fmtFull(t.drawAt)}`;
     App.openDialog(d);
-    await LR.fontsReady();
-    const canvas = LR.renderTicket(t, { pad: 0 });
+    const blob = await LR.ticketBlob(t, { pad: 0 }); // carries claim data, so saving this preview also works
     const img = new Image();
     img.alt = `Virtual ticket for ${GAME[t.game].name}: ${t.nums.join(', ')}. Reference ${LR.ticketRef(t)}.`;
-    img.src = canvas.toDataURL('image/png');
+    img.src = URL.createObjectURL(blob);
     img.className = App.reducedMotion() ? '' : 'feed';
     paper.replaceChildren(img);
     LR.sound.print();
@@ -227,7 +225,7 @@
       <div class="trow-balls">${App.balls(g, t.nums, drawn && !live ? drawn : null, 'sm')}</div>
       <div class="trow-meta"><span>${money(t.cost)}${plays}${t.qp ? ' · Lucky Pick' : ''}</span>${drawn ? `<span class="what">${what}</span>` : ''}</div>
       ${drawn ? `<div class="trow-money"><span>Prize ${prize}</span><span class="net ${net < 0 ? 'neg' : net > 0 ? 'pos' : ''}">${net > 0 ? '+' : ''}${money(net)}</span></div>` : ''}
-      ${drawn && t.status === 'winning' ? `<button type="button" class="btn small" data-collect="${t.id}">Collect</button>` : ''}
+      ${drawn && t.status === 'winning' ? `<button type="button" class="btn small" data-collect="${t.id}">Claim prize</button>` : ''}
     </div>`;
   }
 
@@ -291,9 +289,8 @@
     }
     mach.classList.remove('spinning');
     LR.sound.stopRumble();
-        mach.classList.remove('spinning');
-    LR.sound.stopRumble();
-    // Outcome sound
+    // Outcome sound. The fanfare plays only when this draw paid back more than it cost,
+    // so a ₱20 prize on a ₱25 ticket doesn't sound like a win.
     const drawWon = batch.reduce((a, t) => a + (t.prize || 0), 0);
     const drawCost = batch.reduce((a, t) => a + t.cost, 0);
     if (drawWon > drawCost) LR.sound.win();
@@ -321,7 +318,7 @@
     const near = g.kind === 'pick' && mine.some((t) => t.matches >= 4 && t.matches < 6);
     const roll = g.minJackpot ? (out.jackpotWon ? `The ${moneyW(out.jackpot)} jackpot was won and resets to ${moneyW(g.minJackpot)}.` : `Nobody hit the jackpot. It rolls over to about ${moneyW(out.nextJackpot)}.`) : '';
     const winning = mine.filter((t) => t.status === 'winning');
-    $('outcome').innerHTML = `<div class="verdict ${cls}" tabindex="-1"><p>${head}</p>${winning.length > 1 ? `<button type="button" class="btn small" data-collect-all>Collect all ${money(winning.reduce((a, t) => a + t.prize, 0))}</button>` : ''}</div>
+    $('outcome').innerHTML = `<div class="verdict ${cls}" tabindex="-1"><p>${head}</p>${winning.length > 1 ? `<button type="button" class="btn small" data-collect-all>Claim all ${money(winning.reduce((a, t) => a + t.prize, 0))}</button>` : ''}</div>
       ${mine.map((t) => ticketRow(g, t, out.result)).join('')}
       <div class="session-line ${st.net < 0 ? 'neg' : st.net > 0 ? 'pos' : ''}">Whole session so far: spent ${money(st.spent)}, won ${money(st.won)}. <b>${st.net < 0 ? "You're down " + money(-st.net) : st.net > 0 ? "You're up " + money(st.net) : "You're even"}</b>. <a href="#money">See my money</a></div>
       ${near ? '<p class="small muted">Matching 4 or 5 can feel close. It says nothing about the next draw.</p>' : ''}
@@ -338,7 +335,9 @@
     App.s.paid = Math.round((App.s.paid + t.prize) * 100) / 100;
     return t.prize;
   }
-  App.collect = function (ids) {
+  /* Pays out tickets that have already been presented (verified in js/claim.js).
+     Buttons call App.collect(), which opens the claim window first. */
+  App.payOut = function (ids) {
     const total = ids.reduce((a, id) => a + collect(id), 0);
     if (!total) return;
     App.save();
@@ -415,7 +414,7 @@
       if (all && report) App.collect(report.ids);
     });
     $('printDownload').addEventListener('click', () => lastBought && LR.downloadTicket(lastBought));
-    // "Buy another ticket"
+    // "Buy another ticket": close the printer and return to the playslip. Tickets wait for their draw.
     $('printAnother').addEventListener('click', () => {
       App.closeDialog($('printDialog'));
       $('slip').scrollIntoView({ behavior: App.reducedMotion() ? 'auto' : 'smooth', block: 'start' });
