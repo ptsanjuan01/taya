@@ -39,16 +39,22 @@
       <p class="small muted">The long-run average for the games you played is about ₱${expPer.toFixed(0)} per ₱100. A short session can land far above or below it; a long one drifts toward it.</p>`
       : '<p class="muted">This fills in once at least one of your tickets has been drawn.</p>';
     // ---- flow chart
-    let won = 0, spent = 0;
-    const pts = [{ spent: 0, won: 0, label: 'Start' }];
+    // Running totals for the chart. Each ledger entry is a ticket bought, a prize won or a top-up;
+    // top-ups get their own line so they're never counted as winnings.
+    let won = 0, spent = 0, topup = 0;
+    const pts = [{ spent: 0, won: 0, topup: 0, label: 'Start' }];
     s.ledger.forEach((e, i) => {
-      if (e.k === 'buy') spent += e.amt; else won += e.amt;
       const g = GAME[e.game];
-      pts.push({ spent, won, label: `Step ${i + 1}: ${e.k === 'buy' ? 'bought' : 'won on'} ${g ? g.name : 'a ticket'} (${money(e.amt)})` });
+      let what;
+      if (e.k === 'buy') { spent += e.amt; what = `bought ${g ? g.name : 'a ticket'}`; }
+      else if (e.k === 'prize') { won += e.amt; what = `won on ${g ? g.name : 'a ticket'}`; }
+      else if (e.k === 'topup') { topup += e.amt; what = 'topped up'; }
+      else return;
+      pts.push({ spent, won, topup, label: `Step ${i + 1}: ${what} (${money(e.amt)})` });
     });
     let shown = pts;
     if (pts.length > 400) { const k = Math.ceil(pts.length / 400); shown = pts.filter((_, i) => i % k === 0 || i === pts.length - 1); }
-    $('flowDesc').textContent = pts.length > 1 ? 'The red line climbs with every ticket you buy; the blue line climbs only when a ticket wins. The gap between them is your loss. Hover or tap for details.' : '';
+    $('flowDesc').textContent = pts.length > 1 ? `The red line climbs with every ticket you buy; the blue line climbs only when a ticket wins. The gap between them is your loss.${s.topups ? ' The dashed gold line is money you topped up, which is not winnings.' : ''} Hover or tap for details.` : '';
     if (pts.length > 1) LR.flowChart($('flowChart'), shown, money); else $('flowChart').innerHTML = '<p class="muted empty">Your spending and winnings will be charted here.</p>';
     // ---- by game
     const rows = GAMES.map((g) => {
