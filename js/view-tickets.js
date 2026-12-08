@@ -1,10 +1,9 @@
-/* My tickets: ticket collection, ticket details, draw history */
 (function () {
   'use strict';
   const { $, esc, money, moneyW, int, fmtShort, fmtFull } = App;
   const { GAMES, GAME } = LR;
   let status = 'all', limit = 48, pane = 'tickets';
-  const LABEL = { pending: 'Waiting for draw', winning: 'Prize to collect', claimed: 'Collected', lost: 'No prize' };
+  const LABEL = { pending: 'Waiting for draw', winning: 'Prize to claim', claimed: 'Collected', lost: 'No prize' };
 
   function filtered() {
     const q = $('tSearch').value.trim().toLowerCase(), gsel = $('tGame').value, sort = $('tSort').value;
@@ -23,7 +22,7 @@
       ${t.result ? `<p class="drawn">Drawn: ${t.result.map((n) => LR.numText(g, n)).join(' ')}</p>` : `<p class="drawn">Draw ${esc(fmtShort(t.drawAt))}</p>`}
       <dl class="tmoney"><div><dt>Cost</dt><dd>${money(t.cost)}</dd></div><div><dt>Prize</dt><dd>${t.status === 'pending' ? '—' : money(t.prize || 0)}</dd></div><div><dt>Net</dt><dd class="${t.status === 'pending' ? '' : net < 0 ? 'neg' : 'pos'}">${t.status === 'pending' ? '—' : (net > 0 ? '+' : '') + money(net)}</dd></div></dl>
       <div class="tactions">
-        ${t.status === 'winning' ? `<button type="button" class="btn small" data-collect="${t.id}">Collect ${money(t.prize)}</button>` : ''}
+        ${t.status === 'winning' ? `<button type="button" class="btn small" data-collect="${t.id}">Claim ${money(t.prize)}</button>` : ''}
         <button type="button" class="btn small ghost" data-detail="${t.id}">View ticket</button>
         <button type="button" class="btn small ghost" data-png="${t.id}" aria-label="Download ticket ${esc(LR.ticketRef(t))} as PNG">PNG</button>
       </div>
@@ -34,11 +33,11 @@
   function renderTickets() {
     const all = App.s.tickets, counts = { all: all.length };
     for (const t of all) counts[t.status] = (counts[t.status] || 0) + 1;
-    $('tStatus').innerHTML = [['all', 'All'], ['pending', 'Waiting'], ['winning', 'To collect'], ['claimed', 'Collected'], ['lost', 'No prize']]
+    $('tStatus').innerHTML = [['all', 'All'], ['pending', 'Waiting'], ['winning', 'To claim'], ['claimed', 'Collected'], ['lost', 'No prize']]
       .map(([k, n]) => `<button type="button" class="chip ${status === k ? 'on' : ''}" aria-pressed="${status === k}" data-status="${k}">${n} <small>${counts[k] || 0}</small></button>`).join('');
     const win = all.filter((t) => t.status === 'winning');
     $('collectBar').hidden = !win.length;
-    if (win.length) $('collectBar').innerHTML = `<p>You have <b>${win.length}</b> winning ticket${win.length === 1 ? '' : 's'} worth <b>${money(win.reduce((a, t) => a + t.prize, 0))}</b> to collect.</p><button type="button" class="btn" data-collect-all>Collect all</button>`;
+    if (win.length) $('collectBar').innerHTML = `<p>You have <b>${win.length}</b> winning ticket${win.length === 1 ? '' : 's'} worth <b>${money(win.reduce((a, t) => a + t.prize, 0))}</b> to claim. Upload each winning ticket image to collect.</p><button type="button" class="btn" data-collect-all>Claim all</button>`;
     const list = filtered();
     $('tCount').textContent = all.length ? `${list.length} of ${all.length} ticket${all.length === 1 ? '' : 's'}` : '';
     $('ticketWall').innerHTML = list.length
@@ -61,12 +60,12 @@
     rows.push(['Status', LABEL[t.status] + (t.claimedAt ? ', ' + fmtShort(t.claimedAt) : '')]);
     $('detailBody').innerHTML = `<div class="detail-img" id="detailImg"><p class="printing">Printing…</p></div>
       <div class="detail-info"><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-      <div class="btnrow">${t.status === 'winning' ? `<button type="button" class="btn" data-collect="${t.id}">Collect ${money(t.prize)}</button>` : ''}<button type="button" class="btn ghost" data-png="${t.id}">Download PNG</button></div>
+      <div class="btnrow">${t.status === 'winning' ? `<button type="button" class="btn" data-collect="${t.id}">Claim ${money(t.prize)}</button>` : ''}<button type="button" class="btn ghost" data-png="${t.id}">Download PNG</button></div>
       <p class="small muted">Virtual ticket. No cash value. Not a real lottery ticket.</p></div>`;
     App.openDialog(d);
     await LR.fontsReady();
     const img = new Image();
-    img.src = LR.renderTicket(t, { pad: 0 }).toDataURL('image/png');
+    img.src = URL.createObjectURL(await LR.ticketBlob(t, { pad: 0 }));
     img.alt = `Virtual ticket ${LR.ticketRef(t)}`;
     const box = $('detailImg'); if (box) box.replaceChildren(img);
   }
@@ -91,7 +90,7 @@
   function updateCount() {
     const n = App.s.tickets.filter((t) => t.status === 'winning').length;
     $('tabCount').hidden = !n; $('tabCount').textContent = n;
-    $('tabCount').setAttribute('aria-label', n + ' prizes to collect');
+    $('tabCount').setAttribute('aria-label', n + ' prizes to claim');
   }
 
   function setPane(p) {
@@ -111,7 +110,7 @@
     const onClick = (e) => {
       const b = e.target.closest('button'); if (!b) return;
       const find = (id) => App.s.tickets.find((t) => t.id === id);
-      if (b.dataset.collect) { App.collect([b.dataset.collect]); if ($('ticketDialog').open) App.closeDialog($('ticketDialog')); }
+      if (b.dataset.collect) { if ($('ticketDialog').open) App.closeDialog($('ticketDialog')); App.collect([b.dataset.collect]); }
       else if (b.hasAttribute('data-collect-all')) App.collect(App.s.tickets.filter((t) => t.status === 'winning').map((t) => t.id));
       else if (b.dataset.detail) showDetail(find(b.dataset.detail));
       else if (b.dataset.png) LR.downloadTicket(find(b.dataset.png));
