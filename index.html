@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>TAYA. — Play virtual lotto</title>
+<title>TAYA. — Play the lotto with virtual pesos</title>
 <meta name="description" content="TAYA. is a Philippine lotto simulator that runs on virtual pesos. Buy tickets, watch the draw, and see what lotto really costs. No real money.">
 <meta name="theme-color" content="#0E1C55">
-<meta property="og:title" content="TAYA. — Play virtual lotto">
-<meta property="og:description" content="A Philippine lotto simulator with real prices, real odds, and no real money.">
+<meta property="og:title" content="TAYA. — Play the lotto with virtual pesos">
+<meta property="og:description" content="A Philippine lotto simulator with real prices, real odds and no real money.">
 <meta property="og:image" content="assets/taya-logo-original.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -27,7 +27,7 @@
     <a href="#reality" data-tab="reality"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/></svg><span data-i18n="reality">Reality check</span></a>
     <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-i18n="settings">Settings</span></a>
   </nav>
-  <!-- Virtual wallet stub and "+ Add" -->
+  <!-- Virtual wallet stub. "+ Add" opens the imaginary top-up dialog. -->
   <div class="wallet">
     <span class="wallet-label">Virtual wallet</span>
     <span class="simdate" id="simdate"></span>
@@ -197,7 +197,7 @@
     <div id="rHot" class="chartbox"></div>
     <p class="small" id="rHotNote"></p>
   </section>
-  <!-- Myths -->
+  <!-- EDIT: myths. Each <details name="myth"> is one question; only one opens at a time. -->
   <section class="panel myths" aria-labelledby="mythTitle">
     <h2 id="mythTitle">Things people believe</h2>
     <details name="myth"><summary><span class="myth-q">My numbers are due. They haven't come up in weeks.</span></summary><p>Each draw is independent. The balls have no memory, so a number that hasn't appeared is exactly as likely as one that came up last night. Try “Draw 10,000 times” above.</p></details>
@@ -250,7 +250,7 @@
     </section>
 
     <section class="panel" aria-labelledby="prefsTitle">
-      <h2 id="prefsTitle">Sound, motion, and language</h2>
+      <h2 id="prefsTitle">Sound, motion and language</h2>
       <label class="check"><input type="checkbox" id="prefSound"> Play draw sounds</label>
       <label class="selectlabel">Draw animation
         <select id="prefMotion"><option value="auto">Follow my device setting</option><option value="full">Always animate</option><option value="reduced">Show results instantly</option></select></label>
@@ -271,7 +271,7 @@
       <p class="formmsg" id="restoreMsg" role="status"></p>
     </section>
 
-    <!-- Help lines and warning signs -->
+    <!-- EDIT: help lines and warning signs -->
     <section class="panel help" id="help" aria-labelledby="helpTitle">
       <h2 id="helpTitle">If gambling stops feeling like a game</h2>
       <p>Previous losses do not make a win more likely. Don't chase losses or borrow to play. If this simulator makes you want to gamble with real money, close it.</p>
@@ -287,16 +287,16 @@
 
     <section class="panel" aria-labelledby="aboutTitle">
       <h2 id="aboutTitle">About TAYA.</h2>
-      <p>TAYA. is an independent educational simulator that runs on virtual Philippine pesos. It is not affiliated with the Philippine Charity Sweepstakes Office (PCSO), sells no real tickets, and pays no real prizes. Prices and prize rules follow PCSO's published rules from 1 February 2026; draws are random simulations, never official results.</p>
+      <p>TAYA. is an independent educational simulator that runs on virtual pesos. It is not affiliated with PCSO, sells no real tickets and pays no real prizes. Prices and prize rules follow PCSO's published rules from 1 February 2026; draws are random simulations, never official results.</p>
       <p>Layunin nitong ipakita ang tunay na gastos at posibilidad sa lotto. Walang totoong pera o premyo.</p>
-      <p class="muted small">Prices and rules can change. Check pcso.gov.ph for current official information.</p>
+      <p class="muted small">Prices and rules can change. Check PCSO for current official information.</p>
     </section>
   </div>
 </section>
 </main>
 
 <footer class="foot">
-  <span>TAYA. is an independent simulation with virtual pesos. No real money, tickets, or prizes. For adults 18+.</span>
+  <span>TAYA. is an independent simulation with virtual pesos. No real money, tickets or prizes. For adults 18+.</span>
   <a href="#help">Need to talk to someone?</a>
 </footer>
 
@@ -306,18 +306,38 @@
   <div class="sheet-head"><h2 id="printTitle">Your ticket</h2><button type="button" class="iconbtn close" data-close aria-label="Close">×</button></div>
   <div class="printer"><div class="printer-slot"></div><div class="printer-paper" id="printPaper"></div></div>
   <p class="print-sum" id="printSum"></p>
+  <!-- "Buy another ticket" sits between the two so players know they don't have to draw after every ticket. -->
   <div class="btnrow center">
     <button type="button" class="btn" id="printDownload">Download PNG</button>
     <button type="button" class="btn ghost" id="printAnother">Buy another ticket</button>
     <button type="button" class="btn ghost" id="printGoDraw">Go to the draw</button>
   </div>
-  <p class="muted small center">Your ticket waits for its draw. You can run it whenever you're ready.</p>
+  <p class="muted small center">Your ticket waits for its draw. You can run it whenever you're ready.<br>Download and keep it: a winning ticket must be presented to claim the prize.</p>
 </dialog>
 
-<!-- Top-up. Amounts come from LR.TOPUP_AMOUNTS in js/store.js. -->
+<!-- Claim window. Winners upload the ticket image they downloaded; logic in js/claim.js. -->
+<dialog id="claimDialog" class="sheet" aria-labelledby="claimTitle">
+  <div class="sheet-head"><h2 id="claimTitle">Claim your prize</h2><button type="button" class="iconbtn close" data-close aria-label="Close">×</button></div>
+  <p>Like at a real lotto outlet, prizes are paid only when you present the winning ticket. Upload the ticket image you downloaded from TAYA.</p>
+  <ul class="claim-list" id="claimList"></ul>
+  <label class="dropzone" id="claimDrop">
+    <input type="file" id="claimFile" accept="image/png,.png" multiple>
+    <b>Choose ticket image</b><span>or drop it here</span>
+  </label>
+  <p class="small muted" id="claimHint"></p>
+  <p class="claim-msg" id="claimMsg" role="status" aria-live="polite"></p>
+  <div id="claimManual" hidden><form class="inline" id="claimManualForm">
+    <label>Reference number<input id="claimRef" type="text" autocomplete="off" spellcheck="false" placeholder="TY261205-A3F9-1C2E-77B0"></label>
+    <button type="submit" class="btn ghost">Check reference</button>
+  </form></div>
+  <div class="btnrow"><button type="button" class="btn buy" id="claimGo" disabled>Collect prize</button><button type="button" class="btn ghost" data-close>Not now</button></div>
+  <p class="muted small">Didn't save it? Every ticket can be downloaded again from My tickets.</p>
+</dialog>
+
+<!-- Imaginary top-up. Amounts come from LR.TOPUP_AMOUNTS in js/store.js. -->
 <dialog id="topupDialog" class="sheet" aria-labelledby="topupTitle">
   <div class="sheet-head"><h2 id="topupTitle">Add virtual pesos</h2><button type="button" class="iconbtn close" data-close aria-label="Close">×</button></div>
-  <p>This money is imaginary, so topping up costs nothing.</p>
+  <p>This money is imaginary, so topping up costs nothing. TAYA. still counts every top-up, and My money shows how much you've added on top of your starting wallet.</p>
   <div class="chips topup-chips" id="topupChips" role="radiogroup" aria-label="Amount to add"></div>
   <p class="topup-note" id="topupNote"></p>
   <div class="btnrow"><button type="button" class="btn buy" id="topupGo">Add</button><button type="button" class="btn ghost" data-close>Cancel</button></div>
@@ -336,15 +356,15 @@
   <p>TAYA. is an independent, educational lottery simulation inspired by the lotto games of the Philippines. It recreates the familiar experience of playing at a lotto outlet so you can explore the mathematics, probabilities and financial realities behind it.</p>
   <p>Please keep the following in mind:</p>
   <ul class="notice-list">
-    <li><b>Simulation only.</b> Every ticket, transaction, draw, and prize uses virtual pesos. No real money is involved.</li>
-    <li><b>No actual winnings.</b> Virtual prizes have no monetary value and cannot be claimed, transferred, or withdrawn.</li>
+    <li><b>Simulation only.</b> Every ticket, transaction, draw and prize uses virtual pesos. No real money is involved.</li>
+    <li><b>No actual winnings.</b> Virtual prizes have no monetary value and cannot be claimed, transferred or withdrawn.</li>
     <li><b>Real odds.</b> Your chances of matching the numbers are exactly the same as in the real games. Prize amounts follow the published rules, with a few clearly marked estimates.</li>
     <li><b>Play responsibly.</b> TAYA. is meant for learning and entertainment, not as encouragement to gamble. It is intended for adults 18 and over.</li>
   </ul>
   <p class="welcome-remember">A virtual win is not real income, and a virtual loss is a chance to understand the cost of chance.</p>
-  <p class="muted small">By continuing, you acknowledge that TAYA. is an independent simulation and agree to use it responsibly.</p>
+  <p class="muted small">By continuing, you acknowledge that TAYA. is an independent simulation and agree to use it responsibly. You start with a virtual wallet of ₱200.</p>
   <form class="welcome-form" id="welcomeForm">
-    <button type="submit" class="btn buy">I understand.</button>
+    <button type="submit" class="btn buy">I understand. Enter TAYA.</button>
   </form>
 </dialog>
 
@@ -362,6 +382,7 @@
 <script src="js/view-money.js"></script>
 <script src="js/view-reality.js"></script>
 <script src="js/view-settings.js"></script>
+<script src="js/claim.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
