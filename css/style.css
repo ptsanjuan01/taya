@@ -1,4 +1,3 @@
-/* Visual system */
 :root {
   /* brand colours (from the logo) */
   --navy-950: #08113A; --navy-900: #0E1C55; --navy-700: #13216B; --navy-500: #2A3C8F;
@@ -111,6 +110,22 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(3
 .notice-list { padding-left: 20px; display: grid; gap: 8px; margin: 8px 0 14px; }
 .welcome-remember { padding: 12px 14px; border-left: 4px solid var(--sun); background: #FFF8E4; border-radius: 0 8px 8px 0; font-weight: 600; }
 .topup-chips .chip { min-width: 84px; }
+/* claim window */
+.claim-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.claim-list li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; padding: 10px 12px; border: 1.5px solid var(--line); border-left: 4px solid var(--game); border-radius: var(--r-sm); }
+.claim-list li small { display: block; font: 500 12px var(--mono); color: var(--muted); }
+.claim-amt { font-weight: 800; }
+.claim-state { grid-column: 2 / -1; font-size: 13px; color: var(--warn); font-weight: 600; }
+.claim-list li.ok { border-color: #A9D9BC; background: #F0FAF4; }
+.claim-list li.ok .claim-state { color: var(--pos); }
+.dropzone { position: relative; display: grid; justify-items: center; gap: 2px; padding: 22px 16px; border: 2px dashed var(--line-strong); border-radius: var(--r-md); background: #F7F9FC; cursor: pointer; text-align: center; font-weight: 400; }
+.dropzone b { color: var(--navy-700); font-size: 16px; } .dropzone span { font-size: 14px; color: var(--muted); }
+.dropzone:hover, .dropzone.over { border-color: var(--sky); background: #EEF4FF; }
+.dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.dropzone:focus-within { outline: 3px solid var(--sky); outline-offset: 2px; }
+.claim-msg { display: grid; gap: 4px; font-weight: 600; color: var(--pos); min-height: 1.2em; }
+.claim-msg.bad { color: var(--neg); }
+#claimRef { font: 500 15px var(--mono); min-height: 44px; padding: 8px 12px; border-radius: var(--r-sm); border: 1.5px solid var(--line-strong); width: min(320px, 100%); text-transform: uppercase; }
 .topup-note { min-height: 1.5em; }
 .simdate { font-size: 11.5px; color: #5A5136; white-space: nowrap; }
 .banner { padding: 10px 20px; text-align: center; background: #FFF1CC; color: #5B3D00; font-weight: 600; border-bottom: 1px solid #EBD493; }
