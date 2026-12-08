@@ -1,4 +1,3 @@
-/* My money */
 (function () {
   'use strict';
   const { $, esc, money, int } = App;
@@ -15,13 +14,13 @@
       const net = st.net, settledSpent = s.tickets.filter((t) => t.status !== 'pending').reduce((a, t) => a + t.cost, 0);
       $('moneyHero').innerHTML = `<p class="mh-line">You've spent <b>${money(st.spent)}</b> on ${int(nT)} ticket${nT === 1 ? '' : 's'} and won <b>${money(st.won)}</b> back.</p>
         <p class="mh-big ${net < 0 ? 'neg' : net > 0 ? 'pos' : ''}">${net < 0 ? "You're down " + money(-net) : net > 0 ? "You're up " + money(net) : "You're exactly even"}</p>
-        <p class="mh-sub">${s.topups ? `You started with ${money(s.initial)} and have topped up <b>${money(s.topups)}</b> since. ` : ''}${st.pending ? `${money(st.pendingCost)} is still riding on ${st.pending} ticket${st.pending === 1 ? '' : 's'} waiting for a draw, and is counted as spent. ` : ''}${st.uncollected ? `${money(st.uncollected)} in prizes is waiting to be collected in <a href="#tickets">My tickets</a>.` : ''}${!st.pending && !st.uncollected && settledSpent ? 'Every ticket has been drawn and every prize collected.' : ''}</p>`;
+        <p class="mh-sub">${s.topups ? `You started with ${money(s.initial)} and have topped up <b>${money(s.topups)}</b> since. ` : ''}${st.pending ? `${money(st.pendingCost)} is still riding on ${st.pending} ticket${st.pending === 1 ? '' : 's'} waiting for a draw, and is counted as spent. ` : ''}${st.uncollected ? `${money(st.uncollected)} in prizes is waiting to be claimed in <a href="#tickets">My tickets</a>. Each winning ticket has to be presented first.` : ''}${!st.pending && !st.uncollected && settledSpent ? 'Every ticket has been drawn and every prize collected.' : ''}</p>`;
     }
     // ---- budget bar
     const settledCost = s.tickets.filter((t) => t.status !== 'pending').reduce((a, t) => a + t.cost, 0);
     const lost = Math.max(0, settledCost - st.won);
     const segs = [
-      ['In your wallet', s.balance, '#1B4FB8'], ['Prizes to collect', st.uncollected, '#3F8DE8'],
+      ['In your wallet', s.balance, '#1B4FB8'], ['Prizes to claim', st.uncollected, '#3F8DE8'],
       ['On tickets not yet drawn', st.pendingCost, '#E3A21A'], ['Gone', lost, '#B9C2D3'],
     ];
     const total = segs.reduce((a, x) => a + x[1], 0) || 1;
