@@ -1,9 +1,9 @@
-/* Maths, simulation and storage tests. Run: node tests/math.test.cjs */
 const assert = require('node:assert/strict');
 const LR = require('../js/data.js');
 require('../js/math.js');
 require('../js/sim.js');
 require('../js/store.js');
+require('../js/ticket.js');
 const { GAMES, GAME, choose } = LR;
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b} (tol ${tol})`);
 let count = 0;
@@ -180,5 +180,28 @@ ok('lifetime simulation');
   assert.match(xss.tickets[0].id, /^[a-zA-Z0-9-]+$/);
 }
 ok('session migration and validation');
+
+// 17. Claim data inside ticket PNGs: write, read back, reject tampering
+{
+  const fs = require('node:fs'), path = require('node:path');
+  // smallest valid PNG: 1×1 transparent pixel
+  const png = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64'));
+  const t = { id: 'a1b2c3d4e5f6', date: new Date(2026, 11, 5).getTime() };
+  const ref = LR.ticketRef(t);
+  const payload = JSON.stringify({ id: t.id, ref, check: LR.claimCheck(t.id, ref) });
+  const withData = LR.pngAddText(png, LR.CLAIM_KEY, payload);
+  assert.deepEqual(LR.readTicketClaim(withData), { id: t.id, ref });
+  assert.equal(LR.readTicketClaim(png), null, 'plain PNG has no claim');
+  const forged = LR.pngAddText(png, LR.CLAIM_KEY, JSON.stringify({ id: 'ffffffffffff', ref, check: LR.claimCheck(t.id, ref) }));
+  assert.equal(LR.readTicketClaim(forged), null, 'mismatched check rejected');
+  assert.equal(LR.readTicketClaim(new Uint8Array([1, 2, 3])), null, 'not a PNG');
+  // the inserted chunk keeps the file a valid PNG (chunk CRCs check out)
+  const zlib = require('node:zlib'); let p = 8, chunks = [];
+  const dv = new DataView(withData.buffer);
+  while (p < withData.length) { const len = dv.getUint32(p); const type = Buffer.from(withData.subarray(p + 4, p + 8)).toString(); chunks.push(type);
+    const crc = zlib.crc32 ? zlib.crc32(withData.subarray(p + 4, p + 8 + len)) : null; if (crc !== null) assert.equal(crc >>> 0, dv.getUint32(p + 8 + len)); p += 12 + len; }
+  assert.deepEqual(chunks, ['IHDR', 'tEXt', 'IDAT', 'IEND']);
+}
+ok('ticket claim data in PNG');
 
 console.log(`\nAll ${count} test groups passed`);
