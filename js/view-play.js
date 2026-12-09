@@ -105,7 +105,7 @@
     return '';
   }
 
-  /* Checkout box: cost, wallet after purchase, Buy button, and the honest average-return note. */
+  /* Checkout box */
   function renderCheckout() {
     const g = game(), c = cost(), plays = g.kind === 'pick' ? choose(sysK, 6) : 1;
     const after = App.s.balance - c;
@@ -304,7 +304,7 @@
     $('outcome').querySelector('.verdict') && $('outcome').querySelector('.verdict').focus({ preventScroll: true });
   }
 
-  /* EDIT: the result headline after a draw (won / small win / no prize). */
+  /* the result headline after a draw */
   function renderOutcome() {
     if (!report || report.game !== App.game) return;
     const g = GAME[report.game], out = report.out;
