@@ -27,7 +27,7 @@
     <a href="#reality" data-tab="reality"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.4-6 9-6 9 6 9 6-3.4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/></svg><span data-i18n="reality">Reality check</span></a>
     <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-i18n="settings">Settings</span></a>
   </nav>
-  <!-- Virtual wallet stub. "+ Add" opens the imaginary top-up dialog. -->
+  <!-- Virtual wallet stub -->
   <div class="wallet">
     <span class="wallet-label">Virtual wallet</span>
     <span class="simdate" id="simdate"></span>
@@ -197,7 +197,7 @@
     <div id="rHot" class="chartbox"></div>
     <p class="small" id="rHotNote"></p>
   </section>
-  <!-- EDIT: myths. Each <details name="myth"> is one question; only one opens at a time. -->
+  <!-- Myths -->
   <section class="panel myths" aria-labelledby="mythTitle">
     <h2 id="mythTitle">Things people believe</h2>
     <details name="myth"><summary><span class="myth-q">My numbers are due. They haven't come up in weeks.</span></summary><p>Each draw is independent. The balls have no memory, so a number that hasn't appeared is exactly as likely as one that came up last night. Try “Draw 10,000 times” above.</p></details>
@@ -271,7 +271,7 @@
       <p class="formmsg" id="restoreMsg" role="status"></p>
     </section>
 
-    <!-- EDIT: help lines and warning signs -->
+    <!-- Help lines and warning signs -->
     <section class="panel help" id="help" aria-labelledby="helpTitle">
       <h2 id="helpTitle">If gambling stops feeling like a game</h2>
       <p>Previous losses do not make a win more likely. Don't chase losses or borrow to play. If this simulator makes you want to gamble with real money, close it.</p>
@@ -306,7 +306,6 @@
   <div class="sheet-head"><h2 id="printTitle">Your ticket</h2><button type="button" class="iconbtn close" data-close aria-label="Close">×</button></div>
   <div class="printer"><div class="printer-slot"></div><div class="printer-paper" id="printPaper"></div></div>
   <p class="print-sum" id="printSum"></p>
-  <!-- "Buy another ticket" sits between the two so players know they don't have to draw after every ticket. -->
   <div class="btnrow center">
     <button type="button" class="btn" id="printDownload">Download PNG</button>
     <button type="button" class="btn ghost" id="printAnother">Buy another ticket</button>
@@ -315,7 +314,7 @@
   <p class="muted small center">Your ticket waits for its draw. You can run it whenever you're ready.<br>Download and keep it: a winning ticket must be presented to claim the prize.</p>
 </dialog>
 
-<!-- Claim window. Winners upload the ticket image they downloaded; logic in js/claim.js. -->
+<!-- Claim window -->
 <dialog id="claimDialog" class="sheet" aria-labelledby="claimTitle">
   <div class="sheet-head"><h2 id="claimTitle">Claim your prize</h2><button type="button" class="iconbtn close" data-close aria-label="Close">×</button></div>
   <p>Like at a real lotto outlet, prizes are paid only when you present the winning ticket. Upload the ticket image you downloaded from TAYA.</p>
@@ -334,7 +333,7 @@
   <p class="muted small">Didn't save it? Every ticket can be downloaded again from My tickets.</p>
 </dialog>
 
-<!-- Imaginary top-up. Amounts come from LR.TOPUP_AMOUNTS in js/store.js. -->
+<!-- Imaginary top-up -->
 <dialog id="topupDialog" class="sheet" aria-labelledby="topupTitle">
   <div class="sheet-head"><h2 id="topupTitle">Add virtual pesos</h2><button type="button" class="iconbtn close" data-close aria-label="Close">×</button></div>
   <p>This money is imaginary, so topping up costs nothing. TAYA. still counts every top-up, and My money shows how much you've added on top of your starting wallet.</p>
@@ -349,7 +348,7 @@
   <div class="detail" id="detailBody"></div>
 </dialog>
 
-<!-- First-visit notice. Shown until the visitor presses the button (saved as `welcomed`). -->
+<!-- First-visit notice -->
 <dialog id="welcome" class="sheet" aria-labelledby="welcomeTitle">
   <div class="welcome-logo" id="welcomeLogo"></div>
   <h2 id="welcomeTitle">Before you play</h2>
