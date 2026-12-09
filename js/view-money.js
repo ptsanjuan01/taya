@@ -38,8 +38,6 @@
       <p class="small muted">The long-run average for the games you played is about ₱${expPer.toFixed(0)} per ₱100. A short session can land far above or below it; a long one drifts toward it.</p>`
       : '<p class="muted">This fills in once at least one of your tickets has been drawn.</p>';
     // ---- flow chart
-    // Running totals for the chart. Each ledger entry is a ticket bought, a prize won or a top-up;
-    // top-ups get their own line so they're never counted as winnings.
     let won = 0, spent = 0, topup = 0;
     const pts = [{ spent: 0, won: 0, topup: 0, label: 'Start' }];
     s.ledger.forEach((e, i) => {
