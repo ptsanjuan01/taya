@@ -2,7 +2,6 @@
 (function (g) {
   'use strict';
   const LR = (g.LR = g.LR || {});
-  /* EDIT: chart colours (checked for colour-blind contrast). */
   const C = { spent: '#C8402E', won: '#2364C8', topup: '#A87400', grid: '#DDE2EC', axis: '#5A6584', bar: '#8FA1C4', good: '#1B7F4E', ink: '#151B3B' };
   LR.CHART_COLORS = C;
 
@@ -39,8 +38,7 @@
   const widthOf = (box) => Math.max(340, Math.min(760, Math.round(box.clientWidth || 760)));
 
   /** Running totals over time, one line per series.
-      points: [{ spent, won, topup, label }] starting at all zeros.
-      EDIT: the three lines (name, colour, dashed or solid) are listed in SERIES. */
+      points: [{ spent, won, topup, label }] starting at all zeros. */
   LR.flowChart = function (box, points, money) {
     const SERIES = [
       { key: 'spent', name: 'Spent', legend: 'Total spent on tickets', color: C.spent, dash: '' },
