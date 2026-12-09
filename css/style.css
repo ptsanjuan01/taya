@@ -1,9 +1,9 @@
 :root {
-  /* brand colours (from the logo) */
+  /* brand colours */
   --navy-950: #08113A; --navy-900: #0E1C55; --navy-700: #13216B; --navy-500: #2A3C8F;
   --sun: #F4B41A; --sun-soft: #FFE7A8; --red: #D4271D; --sky: #2364C8;
 
-  /* surfaces, text and lines */
+  /* surfaces, text, and lines */
   --paper: #FFFDF6; --paper-line: #EFE7D2; --bg: #E7EBF3; --surface: #FFFFFF;
   --ink: #141A3A; --muted: #4F5A7B; --line: #D3D9E6; --line-strong: #B8C1D6;
 
@@ -258,7 +258,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 22px clamp(12px, 2.5vw, 28px)
 .wchip { min-height: 36px; padding: 4px 12px; border-radius: 18px; border: 1.5px solid color-mix(in srgb, var(--game) 60%, white); background: rgba(255,255,255,.06); color: #fff; font: 600 13px var(--font); cursor: pointer; }
 .wchip b { color: var(--sun); }
 
-/* balls: colour depends on the number's tens group (b0 = 1–10, b1 = 11–20 …); digit games use bd */
+/* balls */
 .ball { --bc: #13216B; position: relative; display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; color: var(--navy-950); font: 800 14px/1 var(--font); font-stretch: 90%;
   background: radial-gradient(circle at 50% 50%, #fff 0 50%, transparent 52%), radial-gradient(circle at 32% 26%, rgba(255,255,255,.85), transparent 30%), var(--bc);
   box-shadow: inset 0 -3px 5px rgba(0,0,0,.3), inset 0 2px 3px rgba(255,255,255,.4), 0 2px 3px rgba(8,17,58,.25); }
