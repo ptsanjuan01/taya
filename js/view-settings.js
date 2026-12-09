@@ -1,4 +1,4 @@
-/* Settings: limits, breaks, session, preferences, data, help */
+/* Settings */
 (function () {
   'use strict';
   const { $, money, fmtFull, int } = App;
