@@ -1,4 +1,4 @@
-/* Probability and expected-value mathematics, pure functions */
+/* Probability and expected-value mathematics */
 (function (g) {
   'use strict';
   const LR = (g.LR = g.LR || {});
@@ -118,14 +118,7 @@
 
   LR.ev = (game, jackpot) => (game.kind === 'pick' ? LR.evPick(game, jackpot) : LR.evDigit(game, jackpot));
 
-  /** Long-run expected return.
-      A jackpot starts at its minimum (M) and grows by G after every draw that
-      nobody wins. If q = chance that a draw produces at least one jackpot
-      winner (1 − e^−λ, λ = plays per draw ÷ combinations), then over many
-      draws the jackpot pays out q·M + (1 − q)·G per draw on average.
-      Dividing by plays per draw gives the jackpot's value per play. Sharing
-      splits a jackpot but does not change the total paid. The jackpot row's
-      `gross` becomes the average jackpot when won. Other tiers are unchanged. */
+  /** Long-run expected return */
   LR.evLong = function (game) {
     const ev = LR.ev(game, game.minJackpot || 0);
     if (!game.minJackpot) return Object.assign(ev, { longRun: false });
