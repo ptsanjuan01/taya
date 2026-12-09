@@ -1,4 +1,4 @@
-/* Original game badges and logo, as SVG strings */
+/* Original game badges and logo */
 (function (g) {
   'use strict';
   const LR = (g.LR = g.LR || {});
@@ -37,9 +37,7 @@
       <text x="32" y="${44 + ty}" text-anchor="middle" font-family="Archivo Variable, Archivo, system-ui, sans-serif" font-weight="900" font-stretch="88%" font-size="${bigSize}" fill="#fff">${big}</text></svg>`;
   };
 
-  /* The ticket mark, drawn with exactly the same shapes as the header printed on
-     ticket PNGs (see drawPreprint() in js/ticket.js), so the logo matches everywhere.
-     `outline` adds a thin cream edge so the navy ticket shows up on dark backgrounds. */
+  /* The ticket mark */
   LR.markShapes = (outline = false) => `<g transform="translate(0 34) rotate(8.594)">
       <rect x="0" y="0" width="50" height="62" rx="5" fill="#13216B"${outline ? ' stroke="#FBF1D8" stroke-width="2.5"' : ''}/>
       <path d="M4 32 A28 28 0 0 0 32 4 Z" fill="#F4B41A"/>
@@ -47,8 +45,7 @@
       <g fill="#FBF1D8">${[0, 1, 2].map((r) => [0, 1, 2, 3].map((k) => `<rect x="${15 + k * 8}" y="${39 + r * 6}" width="5" height="4"/>`).join('')).join('')}</g>
     </g>`;
 
-  /** Logo: ticket mark + wordmark + red dot. `light` = cream lettering for dark backgrounds.
-      Proportions copy the ticket header: 66 px Archivo Black-weight text, dot 12 px after the word. */
+  /* Logo */
   LR.logo = function (height = 40, light = true) {
     const ink = light ? '#FBF1D8' : '#13216B';
     return `<svg class="logo" height="${height}" viewBox="-12 30 284 76" role="img" aria-label="TAYA."><title>TAYA.</title>
