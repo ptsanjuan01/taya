@@ -1,4 +1,4 @@
-/* App shell: header, routing, first-run welcome, timers */
+/* App shell */
 (function () {
   'use strict';
   const { $, money, fmtDay } = App;
