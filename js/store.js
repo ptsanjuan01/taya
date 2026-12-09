@@ -17,9 +17,9 @@
   const initJackpots = () => Object.fromEntries(LR.GAMES.filter((x) => x.minJackpot).map((x) => [x.id, x.minJackpot]));
   LR.defaultPrefs = () => ({ sound: true, motion: 'auto', lang: 'en', remind: 30, saveRate: 3 });
 
-  /* EDIT: default starting wallet for a new visitor (virtual pesos) */
+  /* default starting wallet for a new visitor */
   LR.DEFAULT_BUDGET = 200;
-  /* EDIT: amounts offered in the "Add virtual pesos" dialog, and the most a wallet may hold */
+  /* amounts offered in the "Add virtual pesos" dialog; the most a wallet may hold */
   LR.TOPUP_AMOUNTS = [100, 200, 500, 1000];
   LR.MAX_WALLET = 1000000;
 
