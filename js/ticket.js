@@ -49,7 +49,7 @@
       items.forEach((s, i) => c.fillText(s, M + 62 + cell / 2 + i * cell, y));
     };
 
-    // Header lines under the logo. The terminal number is made up from the ticket id.
+    // Header lines under the logo
     const term = 'T-' + String(hash(t.id) % 9000 + 1000);
     center('VIRTUAL OUTLET   TERMINAL ' + term, 17, 500, 4);
     center('SIMULATION · VIRTUAL PESOS ONLY', 17, 400, 25);
@@ -96,7 +96,7 @@
     rule(24);
     row('ISSUED', LR.receiptDay(t.date) + '  ' + LR.receiptTime(t.date), 18, 400, 32);
 
-    // decorative barcode (not a real symbology)
+    // decorative barcode
     y += 22;
     let h = hash(t.id + 'bars'), x = M + 30;
     const end = W - M - 30;
@@ -129,7 +129,7 @@
       info.stampY = y + 84; y += 150; // blank space for the outlet stamp
     }
 
-    // EDIT: footer lines printed on every ticket
+    // footer lines printed on every ticket
     rule(24);
     center('JACKPOT ODDS: 1 IN ' + LR.jackpotOdds(game).toLocaleString('en-US'), 17, 600, 30);
     center('KEEP THIS TICKET. NO TICKET, NO PRIZE.', 17, 700, 27);
@@ -151,7 +151,7 @@
     c.closePath();
   }
 
-  /* The "pre-printed" paper: faint security wording, a sun watermark and the colour TAYA header. */
+  /* The "pre-printed" paper */
   function drawPreprint(c, h, game) {
     // security background: faint repeated wording
     c.save();
@@ -188,7 +188,7 @@
     c.restore();
   }
 
-  /* EDIT: wording and ink colour of the outlet stamp for each ticket status. */
+  /* wording and ink colour of the outlet stamp for each ticket status */
   function drawStamp(c, t, cx, cy) {
     const map = {
       lost: { text: 'NO PRIZE', sub: 'DRAW ' + LR.receiptDay(t.drawAt), color: 'rgba(170, 30, 45, 0.78)' },
@@ -272,12 +272,7 @@
 
   LR.ticketFileName = (t) => 'TAYA-ticket-' + LR.ticketRef(t) + '.png';
 
-  /* ---------- claim data hidden inside the PNG ----------
-     Every ticket image carries a small text chunk (PNG "tEXt", keyword TAYA-ticket)
-     holding the ticket id, its reference and a check value. Uploading the image
-     is how a winner "presents" the ticket to claim a prize (see js/claim.js).
-     It's a simulation lock, not real security: it stops a typo or a random
-     picture from claiming a prize, not someone editing the code. */
+  /* ---------- claim data hidden inside the PNG ---------- */
   LR.CLAIM_KEY = 'TAYA-ticket';
   const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   const crc32 = (bytes) => { let c = 0xffffffff; for (let i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
@@ -316,7 +311,7 @@
     return null;
   };
 
-  /** Ticket image as a PNG blob that carries the claim data. */
+  /** Ticket image as a PNG blob that carries the claim data */
   LR.ticketBlob = async function (t, opts = {}) {
     await LR.fontsReady();
     const canvas = LR.renderTicket(t, opts);
