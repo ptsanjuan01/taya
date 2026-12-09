@@ -1,26 +1,3 @@
-/* Game data, prize rules, and draw schedule:
-     id          short internal name; don't change it once people have saved tickets
-     name        full name shown everywhere
-     word/short  words used on the badge and in compact places
-     price       cost of one play in pesos
-     pool        six-number games: highest number (6/58 → 58)
-     minJackpot  jackpot after it is won and resets
-     prize5/4/3  five-number pool, four-number pool (shared), three-number fixed prize
-     days        draw days, 0 = Sunday … 6 = Saturday
-     hours       draw hours in 24-hour time (21 = 9 PM)
-     field       estimated plays per draw by everyone else (affects prize sharing)
-     growth      share of sales added to an unwon jackpot each draw
-     color       the game's colour across the site; shape = its badge shape (see marks.js)
-   Digit games: count = number of digits, lo/hi = range per position,
-     fixed = fixed top prize, mults = bet multipliers offered, tiers = 6D lower prizes,
-     rollover = 6D jackpot growth per draw, sampled = 4D uses LR.FOURD_SAMPLES.
-   ─────────────────────────────────────────────────────────────────────────
-   Prices, minimum jackpots, consolation prizes and schedules follow PCSO's
-   published rules from 1 Feb 2026 (₱25 per six-number play).
-   `field` = estimated plays per draw, back-calculated from published
-   3-number winner counts (Feb 2026 results). `growth` = share of those sales
-   added to a rolled-over jackpot, back-calculated from published jackpot
-   increases between consecutive draws. Both are modelled assumptions. */
 (function (g) {
   'use strict';
   const LR = (g.LR = g.LR || {});
@@ -43,8 +20,7 @@
   const pick = (o) => Object.assign({ kind: 'pick', count: 6, price: 25, hours: [21], growth: 0.23 }, o);
   const digit = (o) => Object.assign({ kind: 'digit', lo: 0, hi: 9, mults: [1, 2, 5, 10] }, o);
 
-  // `mark` describes TAYA's own badge for each game (original artwork, not PCSO logos)
-  /* EDIT: the game list. Order here = order of the game row on the Play page */
+  /* the game list */
   LR.GAMES = [
     pick({ id: 'ultra', name: 'Ultra Lotto 6/58', word: 'Ultra', short: '6/58', pool: 58, minJackpot: 75e6, prize5: 1.5e6, prize4: 1.4e6, prize3: 100, days: [2, 5, 0], field: 850000, color: '#C3122F', shape: 'burst' }),
     pick({ id: 'grand', name: 'Grand Lotto 6/55', word: 'Grand', short: '6/55', pool: 55, minJackpot: 45e6, prize5: 1.4e6, prize4: 1.3e6, prize3: 60, days: [1, 3, 6], field: 840000, color: '#0B6A8F', shape: 'shield' }),
