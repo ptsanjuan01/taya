@@ -1,7 +1,5 @@
 import asyncio, sys, json
 from playwright.async_api import async_playwright
-# Usage: python3 tests/browser_flow.py http://localhost:8000/ [screenshot-dir]
-# Needs: pip install playwright && playwright install chromium
 import os
 BASE=(sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8000/').rstrip('/')+'/index.html'
 OUT=sys.argv[2] if len(sys.argv)>2 else 'screenshots'
